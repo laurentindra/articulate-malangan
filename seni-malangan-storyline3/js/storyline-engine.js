@@ -550,6 +550,8 @@
     if (window.GamelanAudio) {
       GamelanAudio.stopBapang();
     }
+    stopTariPlayer();
+    stopGamelanVideo();
     stopAllDetailTimers();
     clearQuizRevealTimer();
 
@@ -902,6 +904,7 @@
       title: 'Tari Beskalan Malang',
       img: 'assets/images/tari-beskalan.png',
       yt: 'https://youtu.be/xdbPvVoDcMg?si=ExLPJ5DJbfHdcbb7',
+      ytId: 'xdbPvVoDcMg',
       desc: '<strong>Beskalan</strong> berarti <em>awal atau permulaan</em>. Gending Beskalan sering dipakai sebagai pembuka pertunjukan Wayang Topeng Malangan dan menjadi ikon Kota Malang.',
       cues: [
         '00:00 — Pembuka: Penari masuk dengan sikap anggun dan iringan gending Beskalan.',
@@ -913,6 +916,7 @@
       title: 'Tari Bedayan Malang',
       img: 'assets/images/tari-bedayan.jpg',
       yt: 'https://youtu.be/FmU2B7e0qP8?si=wE7W5-tqVCeurO-g',
+      ytId: 'FmU2B7e0qP8',
       desc: '<strong>Tari Bedayan Malang</strong> menggambarkan sikap terbuka serta penghormatan masyarakat Malang kepada tamu. Diiringi gamelan Jawa berirama syahdu.',
       cues: [
         '00:00 — Formasi Teratur: Para penari berbaris rapi dan kompak di atas panggung.',
@@ -921,6 +925,10 @@
       ]
     }
   };
+
+  function getYtEmbedUrl(videoId) {
+    return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+  }
 
   function renderTariTab(tabKey) {
     state.tariTab = tabKey;
@@ -945,6 +953,22 @@
     document.getElementById('tariYtLink').href = d.yt;
   }
 
+  function startTariVideo() {
+    const d = TARI_DATA[state.tariTab] || TARI_DATA.beskalan;
+    const scr = document.getElementById('tariVideoScreen');
+    const frame = document.getElementById('tariYtFrame');
+    const btn = document.getElementById('btnTariPlayPause');
+    const timeLbl = document.getElementById('tariTimeLbl');
+    if (window.GamelanAudio) GamelanAudio.stopBgMusic();
+    state.tariPlaying = true;
+    if (frame) frame.src = getYtEmbedUrl(d.ytId);
+    if (scr) {
+      scr.classList.add('is-playing', 'has-video');
+    }
+    if (btn) btn.innerHTML = `${ICO.pause} Tutup Video`;
+    if (timeLbl) timeLbl.textContent = 'Video YouTube Aktif';
+  }
+
   function stopTariPlayer() {
     state.tariPlaying = false;
     if (state.tariTimer) {
@@ -952,12 +976,15 @@
       state.tariTimer = null;
     }
     const scr = document.getElementById('tariVideoScreen');
+    const frame = document.getElementById('tariYtFrame');
     const btn = document.getElementById('btnTariPlayPause');
-    if (scr) scr.classList.remove('is-playing');
-    if (btn) btn.innerHTML = `${ICO.play} Putar`;
-    if (window.GamelanAudio && state.MusikLatar && SLIDE_IDS[state.currentSlideIndex] === 'slide-tari') {
-      // resume soft bg only if paused
+    const timeLbl = document.getElementById('tariTimeLbl');
+    if (frame && frame.getAttribute('src')) {
+      frame.removeAttribute('src');
     }
+    if (scr) scr.classList.remove('is-playing', 'has-video');
+    if (btn) btn.innerHTML = `${ICO.play} Putar Video`;
+    if (timeLbl) timeLbl.textContent = '00:00 / 01:00';
   }
 
   function updateTariTimelineUI(sec) {
@@ -981,27 +1008,18 @@
     });
 
     const btnPlay = document.getElementById('btnTariPlayPause');
-    btnPlay.addEventListener('click', () => {
+    const toggleTariVideo = () => {
       GamelanAudio.ensureCtx();
       if (state.tariPlaying) {
         stopTariPlayer();
         if (state.MusikLatar) GamelanAudio.startBgMusic();
       } else {
-        GamelanAudio.stopBgMusic();
-        state.tariPlaying = true;
-        document.getElementById('tariVideoScreen').classList.add('is-playing');
-        btnPlay.innerHTML = `${ICO.pause} Jeda`;
-        state.tariTimer = setInterval(() => {
-          state.tariProgress++;
-          if (state.tariProgress > 60) {
-            state.tariProgress = 0;
-            stopTariPlayer();
-            if (state.MusikLatar) GamelanAudio.startBgMusic();
-          }
-          updateTariTimelineUI(state.tariProgress);
-        }, 1000);
+        startTariVideo();
       }
-    });
+    };
+    btnPlay.addEventListener('click', toggleTariVideo);
+    const btnOverlay = document.getElementById('btnTariOverlayPlay');
+    if (btnOverlay) btnOverlay.addEventListener('click', toggleTariVideo);
 
     document.getElementById('tariSlider').addEventListener('input', e => {
       state.tariProgress = Number(e.target.value);
@@ -1176,7 +1194,8 @@
       chip: 'Iringan Drama Tari',
       desc: 'Di Malang, pertunjukan drama tari <strong>Topeng Malangan</strong> selalu ditemani alunan <strong>gamelan dan gending Jawa</strong>! Bunyi gamelan membantu menghidupkan suasana panggung dan menunjukkan sifat tiap tokoh.',
       ytUrl: 'https://youtu.be/mR8UCQN1uJs?si=2JJ0Uq8LXBEQlAzH',
-      ytLabel: 'Tonton Video Iringan'
+      ytId: 'mR8UCQN1uJs',
+      ytLabel: 'Buka YouTube'
     },
     bapang: {
       img: 'assets/images/gamelan-sanggar.jpg',
@@ -1187,9 +1206,25 @@
       chip: 'Tempo ~68 BPM',
       desc: '<strong>Gending Bapang Malang</strong> dimainkan khusus untuk mengiringi tokoh <strong>Bapang</strong> yang gagah, kuat, tegas, dan bersemangat! Versi <em>Padepokan Mangun Dharma Tumpang</em> punya tempo ~68 ketukan/menit dengan bunyi gong yang berulang.',
       ytUrl: 'https://youtu.be/DloD34zyNCo?si=g5obkS-+XfePaGcWD',
-      ytLabel: 'Tonton Video Gending Bapang'
+      ytId: 'DloD34zyNCo',
+      ytLabel: 'Buka YouTube'
     }
   };
+
+  let gamelanTabKey = 'iringan';
+  let gamelanVideoPlaying = false;
+
+  function stopGamelanVideo() {
+    gamelanVideoPlaying = false;
+    const card = document.getElementById('gamelanPhotoCard');
+    const frame = document.getElementById('gamelanYtFrame');
+    const watchText = document.getElementById('btnGamelanWatchText');
+    if (frame && frame.getAttribute('src')) {
+      frame.removeAttribute('src');
+    }
+    if (card) card.classList.remove('has-video');
+    if (watchText) watchText.textContent = 'Putar Video Disini';
+  }
 
   function initGamelanInteractions() {
     const tabIringan = document.getElementById('tabIringanGamelan');
@@ -1204,11 +1239,54 @@
     const ytText = document.getElementById('gamelanYtText');
     const diff1 = document.getElementById('gemDiff1');
     const diff2 = document.getElementById('gemDiff2');
+    const btnOverlay = document.getElementById('btnGamelanOverlayPlay');
+    const btnWatchHere = document.getElementById('btnGamelanWatchHere');
+    const watchText = document.getElementById('btnGamelanWatchText');
+    const ytFrame = document.getElementById('gamelanYtFrame');
+    const btnBapang = document.getElementById('btnPlayBapang');
+    const bapangPanel = document.getElementById('gamelanStoryCard');
+    const bapangSlider = document.getElementById('bapangSlider');
+    const bapangStatus = document.getElementById('bapangStatusLbl');
+    const waveBars = document.querySelectorAll('.wave-bar');
+
+    function updateWaves(active) {
+      if (bapangPanel) bapangPanel.classList.toggle('is-playing-bapang', active);
+      waveBars.forEach((bar, i) => {
+        bar.style.height = active
+          ? (8 + Math.floor(Math.random() * 18)) + 'px'
+          : (8 + (i % 3) * 4) + 'px';
+      });
+    }
+
+    function stopBapangUI(statusMsg) {
+      if (window.GamelanAudio && GamelanAudio.bapangPlaying) {
+        GamelanAudio.stopBapang();
+      }
+      if (btnBapang) btnBapang.innerHTML = `${ICO.play} Putar Gending Bapang`;
+      if (bapangStatus && statusMsg) bapangStatus.textContent = statusMsg;
+      updateWaves(false);
+    }
+
+    function toggleGamelanVideo() {
+      if (gamelanVideoPlaying) {
+        stopGamelanVideo();
+        return;
+      }
+      const d = GAMELAN_DATA[gamelanTabKey] || GAMELAN_DATA.iringan;
+      stopBapangUI('Audio sintetis dijeda saat video YouTube diputar');
+      if (window.GamelanAudio) GamelanAudio.stopBgMusic();
+      if (ytFrame) ytFrame.src = getYtEmbedUrl(d.ytId);
+      if (photoCard) photoCard.classList.add('has-video');
+      if (watchText) watchText.textContent = 'Tutup Video';
+      gamelanVideoPlaying = true;
+    }
 
     function renderGamelanTab(key) {
-      const d = GAMELAN_DATA[key] || GAMELAN_DATA.iringan;
-      tabIringan.classList.toggle('is-active', key === 'iringan');
-      tabBapang.classList.toggle('is-active', key === 'bapang');
+      gamelanTabKey = key === 'bapang' ? 'bapang' : 'iringan';
+      stopGamelanVideo();
+      const d = GAMELAN_DATA[gamelanTabKey];
+      tabIringan.classList.toggle('is-active', gamelanTabKey === 'iringan');
+      tabBapang.classList.toggle('is-active', gamelanTabKey === 'bapang');
       photoCard.classList.toggle('is-banner', !!d.isBanner);
       heroImg.src = d.img;
       heroImg.alt = d.alt;
@@ -1218,8 +1296,8 @@
       descEl.innerHTML = d.desc;
       ytLink.href = d.ytUrl;
       ytText.textContent = d.ytLabel;
-      diff1.classList.toggle('is-active-diff', key === 'iringan');
-      diff2.classList.toggle('is-active-diff', key === 'bapang');
+      diff1.classList.toggle('is-active-diff', gamelanTabKey === 'iringan');
+      diff2.classList.toggle('is-active-diff', gamelanTabKey === 'bapang');
       triggerFlashAnim(photoCard);
       triggerFlashAnim(descEl);
     }
@@ -1236,9 +1314,13 @@
       renderGamelanTab('bapang');
     });
 
+    if (btnOverlay) btnOverlay.addEventListener('click', toggleGamelanVideo);
+    if (btnWatchHere) btnWatchHere.addEventListener('click', toggleGamelanVideo);
+
     const noteEl = document.getElementById('gamelanInstNote');
     document.querySelectorAll('.inst-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        stopGamelanVideo();
         const inst = btn.dataset.inst;
         GamelanAudio.ensureCtx();
         GamelanAudio.playInstrument(inst);
@@ -1250,29 +1332,12 @@
       });
     });
 
-    const btnBapang = document.getElementById('btnPlayBapang');
-    const bapangPanel = document.getElementById('gamelanStoryCard');
-    const bapangSlider = document.getElementById('bapangSlider');
-    const bapangStatus = document.getElementById('bapangStatusLbl');
-    const waveBars = document.querySelectorAll('.wave-bar');
-
-    function updateWaves(active) {
-      if (bapangPanel) bapangPanel.classList.toggle('is-playing-bapang', active);
-      waveBars.forEach((bar, i) => {
-        bar.style.height = active
-          ? (8 + Math.floor(Math.random() * 18)) + 'px'
-          : (8 + (i % 3) * 4) + 'px';
-      });
-    }
-
     btnBapang.addEventListener('click', () => {
       GamelanAudio.ensureCtx();
       if (GamelanAudio.bapangPlaying) {
-        GamelanAudio.stopBapang();
-        btnBapang.innerHTML = `${ICO.play} Putar Gending Bapang`;
-        bapangStatus.textContent = 'Dijeda';
-        updateWaves(false);
+        stopBapangUI('Dijeda');
       } else {
+        stopGamelanVideo();
         btnBapang.innerHTML = `${ICO.pause} Jeda Gending`;
         bapangStatus.textContent = 'Memutar (~68 ketukan/menit, putaran gong berulang)';
         GamelanAudio.startBapang(

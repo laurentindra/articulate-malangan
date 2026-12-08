@@ -1622,6 +1622,18 @@
                 <div class="video-frame-box">
                   <div class="video-screen" id="tariVideoScreen">
                     <img id="tariImg" src="assets/images/tari-beskalan.png" alt="Pertunjukan Tari Malangan" />
+                    <iframe id="tariYtFrame" class="inline-yt-iframe" title="Video Tari Malangan"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    <button class="inline-play-overlay" id="btnTariOverlayPlay" type="button"
+                      aria-label="Putar Video Tari Disini">
+                      <span class="inline-play-circle">
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+                          <polygon points="7 4 20 12 7 20 7 4" />
+                        </svg>
+                      </span>
+                      <span class="inline-play-label">Putar Video Disini</span>
+                    </button>
                     <!-- Stiker Not Musik & Bintang Ceria di Layar -->
                     <div class="tari-stage-stickers" aria-hidden="true">
                       <span class="tari-stage-pill">Panggung Tari Seru</span>
@@ -1643,7 +1655,7 @@
                       <svg class="ico" viewBox="0 0 24 24" fill="currentColor">
                         <polygon points="6 4 20 12 6 20 6 4" />
                       </svg>
-                      Putar
+                      Putar Video
                     </button>
                     <input class="video-timeline-slider" id="tariSlider" type="range" min="0" max="60" value="0" />
                     <span id="tariTimeLbl" class="tari-time-badge">00:00 / 01:00</span>
@@ -2340,6 +2352,18 @@
                   <div class="gamelan-photo-card is-banner" id="gamelanPhotoCard">
                     <img id="gamelanHeroImg" src="assets/images/gending-topeng.jpg"
                       alt="Iringan Gamelan Topeng Malangan" />
+                    <iframe id="gamelanYtFrame" class="inline-yt-iframe" title="Video Gamelan Malangan"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    <button class="inline-play-overlay is-compact" id="btnGamelanOverlayPlay" type="button"
+                      aria-label="Putar Video Gamelan Disini">
+                      <span class="inline-play-circle">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                          <polygon points="7 4 20 12 7 20 7 4" />
+                        </svg>
+                      </span>
+                      <span class="inline-play-label">Putar Video Disini</span>
+                    </button>
                     <span class="gamelan-photo-badge" id="gamelanHeroBadge">1. Iringan Gamelan Topeng Malangan</span>
                   </div>
 
@@ -2478,18 +2502,27 @@
 
                 <div class="gamelan-player-box">
                   <div
-                    style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
-                    <span style="font-family:'Fredoka',sans-serif; font-size:15px; color:var(--maroon);">
-                      Coba Putar Irama Gending Bapang:
+                    style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                    <span style="font-family:'Fredoka',sans-serif; font-size:14.5px; color:var(--maroon);">
+                      Putar Video &amp; Audio Gending:
                     </span>
-                    <a id="gamelanYtLink" class="yt-pill-btn" href="https://youtu.be/mR8UCQN1uJs?si=2JJ0Uq8LXBEQlAzH"
-                      target="_blank" rel="noopener noreferrer">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path
-                          d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.7-.8-2.1-.9C16 4.9 12 4.9 12 4.9h0s-4 0-6.9.2c-.4.1-1.3.1-2.1.9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.5c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.9.8 2.4.9 1.7.2 6.6.2 6.6.2s4 0 6.9-.2c.4-.1 1.3-.1 2.1-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.5C22 9.6 21.8 8 21.8 8zM10 14.8V9.2l5.2 2.8-5.2 2.8z" />
-                      </svg>
-                      <span id="gamelanYtText">Tonton Video Iringan</span>
-                    </a>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <button id="btnGamelanWatchHere" class="yt-pill-btn" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <polygon points="6 4 20 12 6 20 6 4" />
+                        </svg>
+                        <span id="btnGamelanWatchText">Putar Video Disini</span>
+                      </button>
+                      <a id="gamelanYtLink" class="yt-pill-btn is-outline"
+                        href="https://youtu.be/mR8UCQN1uJs?si=2JJ0Uq8LXBEQlAzH" target="_blank"
+                        rel="noopener noreferrer" title="Buka di tab YouTube">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path
+                            d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.7-.8-2.1-.9C16 4.9 12 4.9 12 4.9h0s-4 0-6.9.2c-.4.1-1.3.1-2.1.9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.5c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.9.8 2.4.9 1.7.2 6.6.2 6.6.2s4 0 6.9-.2c.4-.1 1.3-.1 2.1-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.5C22 9.6 21.8 8 21.8 8zM10 14.8V9.2l5.2 2.8-5.2 2.8z" />
+                        </svg>
+                        <span id="gamelanYtText">Buka YouTube</span>
+                      </a>
+                    </div>
                   </div>
                   <div class="waveform-bars" style="height:26px; margin-bottom:6px;">
                     <div class="wave-bar"></div>
