@@ -10,7 +10,11 @@
   const GamelanAudio = {
     ctx: null,
     bgEnabled: true,
+    bgSrc: 'assets/audio/backsound-gamelan.mp3',
+    bgAudio: null,
+    bgVolume: 0.26,
     bgTimer: null,
+    bgFallbackMode: false,
     bapangTimer: null,
     bapangPlaying: false,
     bapangBeat: 0,
@@ -172,10 +176,27 @@
       }
     },
 
-    // Gentle ambient gamelan loop for menus
-    startBgMusic() {
+    ensureBgAudio() {
+      if (this.bgFallbackMode || typeof Audio === 'undefined') return null;
+      if (!this.bgAudio) {
+        const audio = new Audio(this.bgSrc);
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.volume = this.bgVolume;
+        audio.addEventListener('error', () => {
+          this.bgFallbackMode = true;
+          this.bgAudio = null;
+          if (this.bgEnabled && !this.bapangPlaying) {
+            this.startSynthBgLoop();
+          }
+        });
+        this.bgAudio = audio;
+      }
+      return this.bgAudio;
+    },
+
+    startSynthBgLoop() {
       if (!this.bgEnabled || this.bgTimer || this.bapangPlaying) return;
-      // Soft pentatonic Slendro pattern every 900ms
       const melody = [392, 0, 440, 523.25, 0, 440, 392, 329.63, 293.66, 0, 329.63, 392];
       let step = 0;
       this.bgTimer = setInterval(() => {
@@ -191,7 +212,31 @@
       }, 780);
     },
 
+    // Backsound MP3 gamelan Jawa (fallback ke sintetis Slendro bila gagal dimuat)
+    startBgMusic() {
+      if (!this.bgEnabled || this.bapangPlaying) return;
+      const audio = this.ensureBgAudio();
+      if (audio) {
+        if (this.bgTimer) {
+          clearInterval(this.bgTimer);
+          this.bgTimer = null;
+        }
+        audio.volume = this.bgVolume;
+        if (audio.paused) {
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {});
+          }
+        }
+        return;
+      }
+      this.startSynthBgLoop();
+    },
+
     stopBgMusic() {
+      if (this.bgAudio && !this.bgAudio.paused) {
+        this.bgAudio.pause();
+      }
       if (this.bgTimer) {
         clearInterval(this.bgTimer);
         this.bgTimer = null;
@@ -267,13 +312,13 @@
       this.bapangTimer = setInterval(tick, stepMs);
     },
 
-    stopBapang() {
+    stopBapang(resumeBg = false) {
       this.bapangPlaying = false;
       if (this.bapangTimer) {
         clearInterval(this.bapangTimer);
         this.bapangTimer = null;
       }
-      if (this.bgEnabled) {
+      if (resumeBg && this.bgEnabled) {
         this.startBgMusic();
       }
     },

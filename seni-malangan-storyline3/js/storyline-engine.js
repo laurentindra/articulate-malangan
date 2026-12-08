@@ -609,15 +609,12 @@
     } else if (targetId === 'slide-gamelan' || targetId === 'slide-gamelan-detail') {
       state.VisitGamelan = true;
       if (window.GamelanAudio) GamelanAudio.stopBgMusic();
-    } else if (
-      targetId === 'slide-menu' ||
-      targetId === 'slide-tujuan' ||
-      targetId === 'slide-konsep-seni' ||
-      targetId === 'slide-petunjuk' ||
-      targetId === 'slide-rangkuman'
-    ) {
-      if (window.GamelanAudio && state.MusikLatar) GamelanAudio.startBgMusic();
-    } else if (targetId === 'slide-kuis-soal') {
+    } else if (targetId !== 'slide-cover') {
+      if (window.GamelanAudio && state.MusikLatar && !state.tariPlaying) {
+        GamelanAudio.startBgMusic();
+      }
+    }
+    if (targetId === 'slide-kuis-soal') {
       renderQuizQuestion();
     } else if (targetId === 'slide-hasil') {
       renderResultSlide();
